@@ -1,0 +1,6 @@
+{
+  "name": "HeartCal",
+  "description": "인지 에너지(스푼) 균형을 돌보며 하루와 한 주를 계획하는 감성 주간 캘린더",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
