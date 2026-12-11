@@ -1,46 +1,54 @@
 import React from 'react';
 import { TODAY_ISO } from '../data/seedEvents';
-import { CalendarEvent, EnergyLayer } from '../types/calendar';
+import { CalendarEvent } from '../types/calendar';
 import {
   calculateDaySpoons,
   formatSpoonCount,
+  formatTime12h,
+  getEventColorClasses,
   getMonthGridDates,
+  getPrimaryMemberConfig,
   getSpoonMeterTone,
-  KOREAN_DAYS,
   parseIsoDate,
+  WEEKDAY_LABELS,
 } from '../utils/calendarUtils';
 
 interface MonthViewProps {
   selectedDate: string;
   onSelectDate: (iso: string) => void;
   events: CalendarEvent[];
-  visibleLayers: Record<EnergyLayer, boolean>;
   dailyCapacity: number;
+  selectedEventId: string | null;
   onSelectEvent: (event: CalendarEvent) => void;
   onCreateOnDate: (iso: string) => void;
+  onOpenScheduleForDate?: (iso: string) => void;
 }
 
 export const MonthView: React.FC<MonthViewProps> = ({
   selectedDate,
   onSelectDate,
   events,
-  visibleLayers,
   dailyCapacity,
+  selectedEventId,
   onSelectEvent,
   onCreateOnDate,
+  onOpenScheduleForDate,
 }) => {
   const anchor = parseIsoDate(selectedDate);
   const cells = getMonthGridDates(anchor.getFullYear(), anchor.getMonth());
-  const visibleEvents = events.filter((ev) => visibleLayers[ev.layer]);
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest pb-24">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest pb-24 overflow-y-auto">
       {/* Weekday Header */}
-      <div className="grid grid-cols-7 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/60 bg-light-surface dark:bg-dark-surface">
-        {KOREAN_DAYS.map((day) => (
+      <div className="grid grid-cols-7 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface sticky top-0 z-10 shrink-0">
+        {WEEKDAY_LABELS.map((day, idx) => (
           <div
             key={day}
-            className="py-2.5 text-center font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant border-r last:border-r-0 border-light-outline-variant/30 dark:border-dark-outline-variant/40"
+            className={`py-2 text-center font-label text-label-sm border-r last:border-r-0 border-light-outline-variant/60 dark:border-dark-outline-variant/60 ${
+              idx === 0
+                ? 'text-light-error dark:text-dark-error'
+                : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+            }`}
           >
             {day}
           </div>
@@ -52,7 +60,13 @@ export const MonthView: React.FC<MonthViewProps> = ({
         {cells.map((cell, idx) => {
           const isToday = cell.iso === TODAY_ISO;
           const isSelected = cell.iso === selectedDate;
-          const dayEvents = visibleEvents.filter((ev) => ev.date === cell.iso);
+          const isSunday = idx % 7 === 0;
+          const dayEvents = [...events]
+            .filter((ev) => ev.date === cell.iso)
+            .sort((a, b) => {
+              if (Boolean(a.isAllDay) !== Boolean(b.isAllDay)) return a.isAllDay ? -1 : 1;
+              return a.startTime.localeCompare(b.startTime);
+            });
           const summary = calculateDaySpoons(events, cell.iso, dailyCapacity);
           const tone = getSpoonMeterTone(summary, dailyCapacity);
           const hasActivity = summary.drain > 0 || summary.recovery > 0;
@@ -62,40 +76,44 @@ export const MonthView: React.FC<MonthViewProps> = ({
               key={cell.iso}
               onClick={() => onSelectDate(cell.iso)}
               onDoubleClick={() => onCreateOnDate(cell.iso)}
-              className={`min-h-[112px] p-2 border-b border-r border-light-outline-variant/40 dark:border-dark-outline-variant/50 flex flex-col gap-1.5 cursor-pointer transition-colors ${
+              className={`min-h-[96px] lg:min-h-[116px] p-1.5 lg:p-2 border-b border-r border-light-outline-variant/70 dark:border-dark-outline-variant/70 flex flex-col gap-1 cursor-pointer transition-colors ${
                 (idx + 1) % 7 === 0 ? 'border-r-0' : ''
               } ${
                 !cell.inMonth
-                  ? 'bg-light-surface-bright/70 dark:bg-dark-surface-bright/60 opacity-70'
-                  : isSelected
-                    ? 'bg-light-surface-container-low/70 dark:bg-dark-surface-container-low/70'
-                    : 'hover:bg-light-surface-container-low/40 dark:hover:bg-dark-surface-container-low/40'
+                  ? 'bg-light-surface-bright/80 dark:bg-dark-surface-bright/70 opacity-65'
+                  : isToday
+                    ? 'bg-light-surface-container-low dark:bg-dark-surface-container-low'
+                    : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container-low/60'
+              } ${
+                isSelected ? 'ring-1 ring-inset ring-light-primary dark:ring-dark-primary' : ''
               }`}
             >
-              <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center justify-between gap-1">
                 <span
-                  className={`font-title text-title-sm tabular-nums w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                  className={`font-title text-label-sm lg:text-title-sm tabular-nums w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
                     isToday
-                      ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                      ? 'bg-light-ink dark:bg-dark-ink text-light-on-ink dark:text-dark-on-ink'
                       : isSelected
-                        ? 'ring-1 ring-light-primary dark:ring-dark-primary text-light-primary dark:text-dark-primary'
-                        : 'text-light-on-surface dark:text-dark-on-surface'
+                        ? 'ring-1 ring-light-ink dark:ring-dark-ink text-light-on-surface dark:text-dark-on-surface'
+                        : isSunday
+                          ? 'text-light-error dark:text-dark-error'
+                          : 'text-light-on-surface dark:text-dark-on-surface'
                   }`}
                 >
                   {cell.dayNum}
                 </span>
 
                 {hasActivity && (
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <div className="hidden sm:block w-10 h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                  <div className="flex items-center gap-1 min-w-0">
+                    <div className="hidden sm:block w-8 lg:w-10 h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
                       <div
                         className={`h-full rounded-full ${tone.barGradientClass}`}
                         style={{ width: `${summary.percent}%` }}
                       />
                     </div>
-                    <span className={`font-mono text-mono-sm tabular-nums ${tone.textClass}`}>
-                      {summary.isRestOnly
-                        ? `+${formatSpoonCount(summary.recovery)}`
+                    <span className={`font-mono text-[10px] lg:text-mono-sm tabular-nums ${tone.textClass}`}>
+                      {summary.drain - summary.recovery < 0
+                        ? `-${formatSpoonCount(Math.abs(Math.round((summary.drain - summary.recovery) * 10) / 10))}`
                         : `${formatSpoonCount(summary.netLoad)}/${dailyCapacity}`}
                     </span>
                   </div>
@@ -104,33 +122,50 @@ export const MonthView: React.FC<MonthViewProps> = ({
 
               <div className="flex flex-col gap-1 overflow-hidden">
                 {dayEvents.slice(0, 3).map((ev) => {
-                  const chipColor =
-                    ev.layer === 'focus'
-                      ? 'bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft'
-                      : ev.layer === 'collab'
-                        ? 'bg-light-secondary-soft dark:bg-dark-secondary-soft text-light-on-secondary-soft dark:text-dark-on-secondary-soft'
-                        : 'bg-light-tertiary-soft dark:bg-dark-tertiary-soft text-light-on-tertiary-soft dark:text-dark-on-tertiary-soft';
+                  const colorClasses = getEventColorClasses(ev);
+                  const member = getPrimaryMemberConfig(ev);
+                  const isFocused = ev.id === selectedEventId;
                   return (
                     <button
                       key={ev.id}
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
+                        onSelectDate(cell.iso);
                         onSelectEvent(ev);
                       }}
-                      className={`w-full text-left px-1.5 py-0.5 rounded-sm font-label text-label-sm truncate hover:opacity-85 ${chipColor}`}
+                      className={`w-full text-left px-1.5 py-0.5 rounded-sm font-label text-[11px] leading-tight flex items-center justify-between gap-1 hover:opacity-90 transition-opacity ${colorClasses.chip} ${
+                        isFocused ? 'ring-1 ring-light-ink dark:ring-dark-ink' : ''
+                      }`}
                     >
-                      {!ev.isAllDay && (
-                        <span className="font-mono text-[10px] mr-1 opacity-75">{ev.startTime}</span>
+                      <span className="truncate">
+                        {!ev.isAllDay && (
+                          <span className="hidden xl:inline font-mono text-[10px] mr-1 opacity-80">
+                            {formatTime12h(ev.startTime)}
+                          </span>
+                        )}
+                        {ev.title}
+                      </span>
+                      {member?.avatarText && (
+                        <span className="hidden sm:inline font-mono text-[9px] opacity-80 shrink-0">
+                          {member.avatarText}
+                        </span>
                       )}
-                      {ev.title}
                     </button>
                   );
                 })}
                 {dayEvents.length > 3 && (
-                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant px-1">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectDate(cell.iso);
+                      onOpenScheduleForDate?.(cell.iso);
+                    }}
+                    className="text-left font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary px-1"
+                  >
                     +{dayEvents.length - 3}개 더보기
-                  </span>
+                  </button>
                 )}
               </div>
             </div>

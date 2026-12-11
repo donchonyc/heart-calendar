@@ -1,0 +1,815 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimeTree Web — Monthly Calendar Grid</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'holiday-red': '#7A2E32',
+        'on-holiday-red': '#F8E5E6',
+        'amber-label': '#6E5329',
+        'on-amber-label': '#F5EAD8',
+        'lavender-label': '#4C446E',
+        'on-lavender-label': '#EAE6F7',
+        'plum-label': '#663B57',
+        'on-plum-label': '#F5E4EE',
+        'teal-label': '#235C5E',
+        'on-teal-label': '#E1F2F2',
+        'olive-label': '#4A592F',
+        'on-olive-label': '#ECF2E1',
+        'coral-label': '#784436',
+        'on-coral-label': '#F7E7E2',
+        'light-primary': '#006C47',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2A6F58',
+        'light-on-primary-container': '#E6F4EE',
+        'light-secondary': '#00668A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#2B5B78',
+        'light-on-secondary-container': '#E2F0F8',
+        'light-tertiary': '#A6383B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FC7978',
+        'light-on-tertiary-container': '#711019',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F9',
+        'light-on-background': '#1A1C1C',
+        'light-surface': '#F9F9F9',
+        'light-surface-dim': '#DADAD9',
+        'light-surface-bright': '#F9F9F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F3',
+        'light-surface-container': '#EEEEED',
+        'light-surface-container-high': '#E8E8E7',
+        'light-surface-container-highest': '#E2E2E2',
+        'light-on-surface': '#1A1C1C',
+        'light-surface-variant': '#D7E6DA',
+        'light-on-surface-variant': '#3C4A41',
+        'light-outline': '#6C7A71',
+        'light-outline-variant': '#BBCABF',
+        'light-inverse-surface': '#2F3131',
+        'light-inverse-on-surface': '#F1F1F0',
+        'light-inverse-primary': '#6DB89C',
+        'dark-primary': '#6DB89C',
+        'dark-on-primary': '#0F2B21',
+        'dark-primary-container': '#2A6F58',
+        'dark-on-primary-container': '#E6F4EE',
+        'dark-secondary': '#8AB8D4',
+        'dark-on-secondary': '#0E2533',
+        'dark-secondary-container': '#2B5B78',
+        'dark-on-secondary-container': '#E2F0F8',
+        'dark-tertiary': '#D48B88',
+        'dark-on-tertiary': '#3A1517',
+        'dark-tertiary-container': '#7A2E32',
+        'dark-on-tertiary-container': '#F8E5E6',
+        'dark-error': '#D48B88',
+        'dark-on-error': '#3A1517',
+        'dark-error-container': '#7A2E32',
+        'dark-on-error-container': '#F8E5E6',
+        'dark-background': '#121414',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#121414',
+        'dark-surface-dim': '#121414',
+        'dark-surface-bright': '#383939',
+        'dark-surface-container-lowest': '#0D0F0F',
+        'dark-surface-container-low': '#1A1C1C',
+        'dark-surface-container': '#1E2020',
+        'dark-surface-container-high': '#282A2A',
+        'dark-surface-container-highest': '#333535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-surface-variant': '#3C4A41',
+        'dark-on-surface-variant': '#BBCABF',
+        'dark-outline': '#86948A',
+        'dark-outline-variant': '#3C4A41',
+        'dark-inverse-surface': '#E2E2E2',
+        'dark-inverse-on-surface': '#2F3131',
+        'dark-inverse-primary': '#2A6F58',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    dialog::backdrop {
+      background-color: rgba(13, 15, 15, 0.72);
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar (Collapsed by default so calendar fills the screen) -->
+    <aside id="app-sidebar" class="hidden w-full lg:w-64 lg:min-h-[1024px] shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex-col justify-between p-gutter-lg gap-gutter-xl" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Header + Account -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center text-light-on-primary-container dark:text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            </div>
+            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">TimeTree</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <!-- COMPONENT: avatar-initials -->
+            <div data-component-id="avatar-initials" data-component-type="avatar" data-component-variant="initials" role="img" aria-label="Member Reze" title="Reze (Personal)" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-body text-label-sm">
+              <span data-design-text-token="label-sm">R</span>
+            </div>
+            <button id="collapse-left-sidebar" type="button" aria-label="Collapse calendars sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">chevron_left</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Create Event CTA -->
+        <!-- COMPONENT: button-with-icon -->
+        <button id="open-new-event-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-body text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-opacity duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg">New Event</span>
+        </button>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#events" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary font-body text-label-lg">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-lg">Events</span>
+          </a>
+          <a href="#list" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_list</span>
+              <span data-design-text-token="label-lg">Calendar List</span>
+            </span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </a>
+          <a href="#activity" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-lg">Activity</span>
+            </span>
+            <span class="w-2 h-2 rounded-full bg-light-primary-container dark:bg-dark-primary-container" aria-label="Unread updates"></span>
+          </a>
+          <a href="#memo" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Memo &amp; Album</span>
+          </a>
+        </nav>
+
+        <!-- My Calendars Filter List -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <span class="font-body text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">My Calendars</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 active</span>
+          </div>
+
+          <div id="calendar-filters" class="flex flex-col gap-gutter-xs">
+            <button type="button" data-cal-filter="personal" aria-pressed="true" class="cal-filter-btn flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-3 h-3 rounded-sm bg-light-primary-container dark:bg-dark-primary-container" aria-hidden="true"></span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Personal</span>
+              </span>
+              <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">check_circle</span>
+            </button>
+
+            <button type="button" data-cal-filter="family" aria-pressed="true" class="cal-filter-btn flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-3 h-3 rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container" aria-hidden="true"></span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Family &amp; Home</span>
+              </span>
+              <span class="material-symbols-outlined text-body-md text-light-secondary dark:text-dark-secondary" aria-hidden="true">check_circle</span>
+            </button>
+
+            <button type="button" data-cal-filter="team" aria-pressed="true" class="cal-filter-btn flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-3 h-3 rounded-sm bg-amber-label" aria-hidden="true"></span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Product Team</span>
+              </span>
+              <span class="material-symbols-outlined text-body-md text-amber-label" aria-hidden="true">check_circle</span>
+            </button>
+          </div>
+
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">add_circle</span>
+            <span class="font-body text-label-sm" data-design-text-token="label-sm">Create calendar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer: Quick Settings -->
+      <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <button type="button" class="inline-flex items-center gap-gutter-sm font-body text-body-sm hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">settings</span>
+          <span data-design-text-token="body-sm">Calendar Settings</span>
+        </button>
+        <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Dec 2026</span>
+      </div>
+    </aside>
+
+    <!-- Main Calendar Workspace -->
+    <main class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar -->
+      <header class="px-gutter-xl py-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-lg bg-light-surface dark:bg-dark-surface">
+        <div class="flex items-center gap-gutter-lg">
+          <h1 id="current-month-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">Dec 2026</h1>
+
+          <div class="flex items-center gap-gutter-xs">
+            <!-- COMPONENT: button-icon -->
+            <button id="prev-month-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Previous month" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </button>
+            <button id="next-month-btn" data-component-id="button-icon-next" data-component-type="button" data-component-variant="icon" type="button" aria-label="Next month" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <!-- COMPONENT: button-secondary -->
+          <button id="today-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-label-lg hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Today</span>
+          </button>
+        </div>
+
+        <!-- Right Controls: View Switcher + Members + New Event -->
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <!-- View Switcher Tabs -->
+          <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" role="tablist" aria-label="Calendar view mode" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <button role="tab" aria-selected="true" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary font-body text-label-sm">
+              <span data-design-text-token="label-sm">Month</span>
+            </button>
+            <button role="tab" aria-selected="false" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-label-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">Week</span>
+            </button>
+            <button role="tab" aria-selected="false" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-body text-label-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">Agenda</span>
+            </button>
+          </div>
+
+          <!-- Shared Member Avatars -->
+          <div class="hidden sm:flex items-center -space-x-2" aria-label="Shared calendar members">
+            <div class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container ring-2 ring-light-surface dark:ring-dark-surface font-body text-label-sm">
+              <span data-design-text-token="label-sm">R</span>
+            </div>
+            <div class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container ring-2 ring-light-surface dark:ring-dark-surface font-body text-label-sm">
+              <span data-design-text-token="label-sm">M</span>
+            </div>
+            <div class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-label text-on-amber-label ring-2 ring-light-surface dark:ring-dark-surface font-body text-label-sm">
+              <span data-design-text-token="label-sm">K</span>
+            </div>
+          </div>
+
+          <!-- Quick New Event Button in Header -->
+          <button id="header-new-event-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-body text-label-sm hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm">New Event</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Calendar Grid + Edge-Docked Collapsible Panel Handles -->
+      <div class="flex-1 flex flex-col xl:flex-row min-h-0">
+
+        <!-- Left Edge Handle (Separate from header; expands Calendars sidebar) -->
+        <button id="left-edge-handle" type="button" aria-expanded="false" aria-controls="app-sidebar" aria-label="Expand calendars sidebar" class="hidden lg:flex w-8 shrink-0 flex-col items-center justify-center gap-gutter-sm border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">chevron_right</span>
+          <span class="font-body text-label-sm tracking-wider uppercase" style="writing-mode: vertical-rl; transform: rotate(180deg);" data-design-text-token="label-sm">Calendars</span>
+        </button>
+
+        <!-- 7-Column Monthly Grid -->
+        <section aria-label="Monthly Calendar Grid" class="flex-1 flex flex-col min-w-0">
+          <!-- Weekday Header Row -->
+          <div class="grid grid-cols-7 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+            <div class="py-gutter-sm text-center font-body text-label-sm text-light-error dark:text-dark-error" data-design-text-token="label-sm">SUN</div>
+            <div class="py-gutter-sm text-center font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">MON</div>
+            <div class="py-gutter-sm text-center font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">TUE</div>
+            <div class="py-gutter-sm text-center font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">WED</div>
+            <div class="py-gutter-sm text-center font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">THU</div>
+            <div class="py-gutter-sm text-center font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">FRI</div>
+            <div class="py-gutter-sm text-center font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">SAT</div>
+          </div>
+
+          <!-- 35-Cell Grid (Rendered by JS for interactive month switching & live event updates) -->
+          <div id="calendar-grid" class="flex-1 grid grid-cols-7 auto-rows-fr">
+            <!-- Populated cleanly on load -->
+          </div>
+        </section>
+
+        <!-- Right Edge Handle (Separate from header; expands Day Schedule panel) -->
+        <button id="right-edge-handle" type="button" aria-expanded="false" aria-controls="day-detail-panel" aria-label="Expand day schedule panel" class="hidden xl:flex w-8 shrink-0 flex-col items-center justify-center gap-gutter-sm border-l border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">chevron_left</span>
+          <span class="font-body text-label-sm tracking-wider uppercase" style="writing-mode: vertical-rl;" data-design-text-token="label-sm">Schedule</span>
+        </button>
+
+        <!-- Collapsible Right Day Detail Panel (Collapsed by default so calendar fills the screen) -->
+        <aside id="day-detail-panel" aria-label="Selected day schedule" class="hidden w-full xl:w-80 shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container-low border-t xl:border-t-0 xl:border-l border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl flex-col justify-between gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <p class="font-body text-label-sm uppercase text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Selected Day</p>
+                <h2 id="detail-day-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">Wed, Dec 9</h2>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <button id="detail-add-btn" type="button" aria-label="Add event on selected day" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                </button>
+                <button id="collapse-right-panel" type="button" aria-label="Collapse day schedule panel" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="detail-events-list" class="flex flex-col gap-gutter-sm">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Quick Shared Memo Preview -->
+          <div class="p-gutter-lg rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-gutter-xs font-body text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">
+                <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">description</span>
+                Pinned Memo
+              </span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Family</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              Holiday grocery list: cinnamon, apple cider, wrapping paper, and batteries for string lights.
+            </p>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- New Event Modal (TimeTree Style) -->
+  <!-- COMPONENT: modal-standard -->
+  <dialog id="new-event-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-standard-01-title" aria-describedby="modal-standard-01-desc" class="w-full max-w-lg rounded-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl m-auto">
+    <form id="new-event-form" method="dialog" class="flex flex-col gap-gutter-lg">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <h2 id="modal-standard-01-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">New Event</h2>
+          <p id="modal-standard-01-desc" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Schedule an event or save it as an undated memo.</p>
+        </div>
+        <button id="close-modal-btn" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div id="modal-standard-01-body" class="flex flex-col gap-gutter-md">
+        <div>
+          <label for="event-title-input" class="block font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-xs" data-design-text-token="label-sm">Title</label>
+          <input id="event-title-input" type="text" required placeholder="Dinner with family, Sprint review..." class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="event-calendar-select" class="block font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-xs" data-design-text-token="label-sm">Calendar</label>
+            <select id="event-calendar-select" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+              <option value="personal">Personal (Emerald)</option>
+              <option value="family">Family &amp; Home (Sky)</option>
+              <option value="team">Product Team (Amber)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="event-date-input" class="block font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-xs" data-design-text-token="label-sm">Date</label>
+            <input id="event-date-input" type="date" value="2026-12-09" required class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="event-time-input" class="block font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-xs" data-design-text-token="label-sm">Starts</label>
+            <input id="event-time-input" type="text" value="5:00 PM" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+          </div>
+          <div>
+            <label for="event-reminder-select" class="block font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-xs" data-design-text-token="label-sm">Reminder</label>
+            <select id="event-reminder-select" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+              <option>10 min before</option>
+              <option>30 min before</option>
+              <option>1 hour before</option>
+              <option>None</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+        <button id="cancel-modal-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <button type="submit" class="px-gutter-xl py-gutter-sm rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Save Event</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      const TODAY_KEY = '2026-12-09';
+      let viewYear = 2026;
+      let viewMonth = 11; // 0-indexed (11 = December)
+      let selectedDateKey = TODAY_KEY;
+
+      const activeCalendars = new Set(['personal', 'family', 'team', 'holiday']);
+
+      const events = [
+        { date: '2026-12-01', time: '10:00 AM', title: 'Sprint Kickoff', cal: 'team', member: 'K' },
+        { date: '2026-12-03', time: '6:30 PM', title: 'Dentist Visit', cal: 'personal', member: 'R' },
+        { date: '2026-12-05', time: '11:00 AM', title: 'Farmers Market', cal: 'family', member: 'M' },
+        { date: '2026-12-09', time: '9:30 AM', title: 'Product Sync', cal: 'team', member: 'K' },
+        { date: '2026-12-09', time: '5:00 PM', title: 'Grocery Run', cal: 'family', member: 'R' },
+        { date: '2026-12-09', time: '7:30 PM', title: 'Evening Yoga', cal: 'personal', member: 'R' },
+        { date: '2026-12-11', time: '2:00 PM', title: 'Q4 Review', cal: 'team', member: 'K' },
+        { date: '2026-12-13', time: '12:00 PM', title: 'Sunday Brunch', cal: 'family', member: 'M' },
+        { date: '2026-12-16', time: '4:00 PM', title: 'Vet — Mochi', cal: 'family', member: 'R' },
+        { date: '2026-12-19', time: '3:00 PM', title: 'Gift Wrapping', cal: 'family', member: 'M' },
+        { date: '2026-12-22', time: '11:30 AM', title: 'Team Lunch', cal: 'team', member: 'K' },
+        { date: '2026-12-24', time: 'All day', title: 'Christmas Eve', cal: 'holiday', member: '' },
+        { date: '2026-12-24', time: '6:00 PM', title: 'Family Dinner', cal: 'family', member: 'M' },
+        { date: '2026-12-25', time: 'All day', title: 'Christmas Day', cal: 'holiday-red', member: '' },
+        { date: '2026-12-28', time: '10:00 AM', title: 'Year-End Retro', cal: 'team', member: 'K' },
+        { date: '2026-12-31', time: 'All day', title: "New Year's Eve", cal: 'holiday', member: '' },
+        { date: '2026-12-31', time: '8:00 PM', title: 'NYE Party', cal: 'family', member: 'R' },
+        { date: '2027-01-01', time: 'All day', title: "New Year's Day", cal: 'holiday-red', member: '' }
+      ];
+
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      const gridEl = document.getElementById('calendar-grid');
+      const monthTitleEl = document.getElementById('current-month-title');
+      const detailHeadingEl = document.getElementById('detail-day-heading');
+      const detailListEl = document.getElementById('detail-events-list');
+
+      function pad(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function formatKey(y, m, d) {
+        return y + '-' + pad(m + 1) + '-' + pad(d);
+      }
+
+      function pillClasses(cal) {
+        if (cal === 'personal') {
+          return 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container';
+        }
+        if (cal === 'family') {
+          return 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container';
+        }
+        if (cal === 'team') {
+          return 'bg-amber-label text-on-amber-label';
+        }
+        if (cal === 'holiday-red') {
+          return 'bg-holiday-red text-on-holiday-red';
+        }
+        return 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface';
+      }
+
+      function calLabel(cal) {
+        if (cal === 'personal') return 'Personal';
+        if (cal === 'family') return 'Family & Home';
+        if (cal === 'team') return 'Product Team';
+        return 'Public Holiday';
+      }
+
+      function renderCalendar() {
+        monthTitleEl.textContent = monthNames[viewMonth] + ' ' + viewYear;
+        gridEl.innerHTML = '';
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startDow = firstDay.getDay();
+        const startDate = new Date(viewYear, viewMonth, 1 - startDow);
+
+        for (let i = 0; i < 35; i++) {
+          const cellDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          const cy = cellDate.getFullYear();
+          const cm = cellDate.getMonth();
+          const cd = cellDate.getDate();
+          const key = formatKey(cy, cm, cd);
+          const isCurrentMonth = cm === viewMonth;
+          const isToday = key === TODAY_KEY;
+          const isSelected = key === selectedDateKey;
+          const isSunday = cellDate.getDay() === 0;
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.setAttribute('data-date', key);
+          cell.className = [
+            'min-h-28 p-gutter-sm border-b border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-stretch text-left gap-gutter-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary',
+            isToday ? 'bg-light-surface-container-low dark:bg-dark-surface-container-low' : 'bg-light-surface dark:bg-dark-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low',
+            isSelected ? 'ring-1 ring-inset ring-light-primary dark:ring-dark-primary' : ''
+          ].join(' ');
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between';
+
+          const numSpan = document.createElement('span');
+          numSpan.setAttribute('data-design-text-token', 'label-sm');
+          numSpan.textContent = String(cd);
+
+          if (isToday) {
+            numSpan.className = 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface font-body text-label-sm tabular-nums';
+          } else if (isSunday) {
+            numSpan.className = 'inline-flex items-center justify-center w-6 h-6 font-body text-label-sm tabular-nums ' + (isCurrentMonth ? 'text-light-error dark:text-dark-error' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+          } else {
+            numSpan.className = 'inline-flex items-center justify-center w-6 h-6 font-body text-label-sm tabular-nums ' + (isCurrentMonth ? 'text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+          }
+
+          topRow.appendChild(numSpan);
+          cell.appendChild(topRow);
+
+          const dayEvents = events.filter(function (ev) {
+            if (ev.date !== key) return false;
+            if (ev.cal === 'holiday' || ev.cal === 'holiday-red') return true;
+            return activeCalendars.has(ev.cal);
+          });
+
+          const listWrap = document.createElement('div');
+          listWrap.className = 'flex flex-col gap-gutter-xs';
+
+          dayEvents.slice(0, 3).forEach(function (ev) {
+            const pill = document.createElement('div');
+            pill.className = 'px-gutter-xs py-gutter-xs rounded-sm font-body text-body-sm leading-tight ' + pillClasses(ev.cal);
+            pill.setAttribute('data-design-text-token', 'body-sm');
+            pill.textContent = ev.title;
+            listWrap.appendChild(pill);
+          });
+
+          if (dayEvents.length > 3) {
+            const more = document.createElement('span');
+            more.className = 'font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-xs tabular-nums';
+            more.textContent = '+' + (dayEvents.length - 3) + ' more';
+            listWrap.appendChild(more);
+          }
+
+          cell.appendChild(listWrap);
+          cell.addEventListener('click', function () {
+            selectedDateKey = key;
+            renderCalendar();
+            renderDayDetail();
+          });
+
+          gridEl.appendChild(cell);
+        }
+      }
+
+      function renderDayDetail() {
+        const parts = selectedDateKey.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        detailHeadingEl.textContent = weekdayNames[d.getDay()] + ', ' + monthNames[d.getMonth()] + ' ' + d.getDate();
+
+        const dayEvents = events.filter(function (ev) {
+          if (ev.date !== selectedDateKey) return false;
+          if (ev.cal === 'holiday' || ev.cal === 'holiday-red') return true;
+          return activeCalendars.has(ev.cal);
+        });
+
+        detailListEl.innerHTML = '';
+
+        if (dayEvents.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'p-gutter-lg rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-center';
+          empty.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">No events scheduled for this day.</p>';
+          detailListEl.appendChild(empty);
+          return;
+        }
+
+        dayEvents.forEach(function (ev) {
+          const card = document.createElement('div');
+          card.className = 'p-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-start justify-between gap-gutter-sm';
+
+          const left = document.createElement('div');
+          left.className = 'flex flex-col gap-gutter-xs min-w-0';
+
+          const badge = document.createElement('span');
+          badge.className = 'inline-flex self-start px-gutter-sm py-gutter-xs rounded-full font-body text-label-sm ' + pillClasses(ev.cal);
+          badge.textContent = calLabel(ev.cal);
+
+          const title = document.createElement('p');
+          title.className = 'font-body text-title-sm text-light-on-surface dark:text-dark-on-surface';
+          title.textContent = ev.title;
+
+          const time = document.createElement('span');
+          time.className = 'font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums';
+          time.textContent = ev.time;
+
+          left.appendChild(badge);
+          left.appendChild(title);
+          left.appendChild(time);
+          card.appendChild(left);
+
+          if (ev.member) {
+            const av = document.createElement('div');
+            av.className = 'inline-flex shrink-0 items-center justify-center w-7 h-7 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-body text-label-sm';
+            av.textContent = ev.member;
+            card.appendChild(av);
+          }
+
+          detailListEl.appendChild(card);
+        });
+      }
+
+      // Calendar filter toggles
+      document.querySelectorAll('.cal-filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const cal = btn.getAttribute('data-cal-filter');
+          if (activeCalendars.has(cal)) {
+            activeCalendars.delete(cal);
+            btn.setAttribute('aria-pressed', 'false');
+            btn.classList.add('opacity-50');
+          } else {
+            activeCalendars.add(cal);
+            btn.setAttribute('aria-pressed', 'true');
+            btn.classList.remove('opacity-50');
+          }
+          renderCalendar();
+          renderDayDetail();
+        });
+      });
+
+      // Month pagination
+      document.getElementById('prev-month-btn').addEventListener('click', function () {
+        viewMonth -= 1;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('next-month-btn').addEventListener('click', function () {
+        viewMonth += 1;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear += 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('today-btn').addEventListener('click', function () {
+        viewYear = 2026;
+        viewMonth = 11;
+        selectedDateKey = TODAY_KEY;
+        renderCalendar();
+        renderDayDetail();
+      });
+
+      // Modal controls
+      const modal = document.getElementById('new-event-modal');
+      const dateInput = document.getElementById('event-date-input');
+      const titleInput = document.getElementById('event-title-input');
+
+      function openModal() {
+        dateInput.value = selectedDateKey;
+        titleInput.value = '';
+        modal.showModal();
+      }
+
+      document.getElementById('open-new-event-btn').addEventListener('click', openModal);
+      document.getElementById('header-new-event-btn').addEventListener('click', openModal);
+      document.getElementById('detail-add-btn').addEventListener('click', openModal);
+      document.getElementById('close-modal-btn').addEventListener('click', function () { modal.close(); });
+      document.getElementById('cancel-modal-btn').addEventListener('click', function () { modal.close(); });
+
+      // Collapsible Left & Right Panels via Edge Handles
+      const leftSidebar = document.getElementById('app-sidebar');
+      const leftEdgeHandle = document.getElementById('left-edge-handle');
+      const collapseLeftBtn = document.getElementById('collapse-left-sidebar');
+
+      function setLeftOpen(open) {
+        if (open) {
+          leftSidebar.classList.remove('hidden');
+          leftSidebar.classList.add('flex');
+          leftEdgeHandle.classList.remove('lg:flex');
+          leftEdgeHandle.setAttribute('aria-expanded', 'true');
+        } else {
+          leftSidebar.classList.add('hidden');
+          leftSidebar.classList.remove('flex');
+          leftEdgeHandle.classList.add('lg:flex');
+          leftEdgeHandle.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      leftEdgeHandle.addEventListener('click', function () { setLeftOpen(true); });
+      collapseLeftBtn.addEventListener('click', function () { setLeftOpen(false); });
+
+      const rightPanel = document.getElementById('day-detail-panel');
+      const rightEdgeHandle = document.getElementById('right-edge-handle');
+      const collapseRightBtn = document.getElementById('collapse-right-panel');
+
+      function setRightOpen(open) {
+        if (open) {
+          rightPanel.classList.remove('hidden');
+          rightPanel.classList.add('flex');
+          rightEdgeHandle.classList.remove('xl:flex');
+          rightEdgeHandle.setAttribute('aria-expanded', 'true');
+        } else {
+          rightPanel.classList.add('hidden');
+          rightPanel.classList.remove('flex');
+          rightEdgeHandle.classList.add('xl:flex');
+          rightEdgeHandle.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      rightEdgeHandle.addEventListener('click', function () { setRightOpen(true); });
+      collapseRightBtn.addEventListener('click', function () { setRightOpen(false); });
+
+      document.getElementById('new-event-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const title = titleInput.value.trim();
+        if (!title) return;
+        const cal = document.getElementById('event-calendar-select').value;
+        const date = dateInput.value || selectedDateKey;
+        const time = document.getElementById('event-time-input').value.trim() || '5:00 PM';
+        events.push({ date: date, time: time, title: title, cal: cal, member: 'R' });
+        selectedDateKey = date;
+        modal.close();
+        renderCalendar();
+        renderDayDetail();
+      });
+
+      renderCalendar();
+      renderDayDetail();
+    })();
+  </script>
+
+
+</body></html>

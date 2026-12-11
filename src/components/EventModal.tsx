@@ -1,7 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { LAYER_CONFIGS } from '../data/seedEvents';
-import { CalendarEvent, EnergyLayer } from '../types/calendar';
-import { minutesToTime, timeToMinutes } from '../utils/calendarUtils';
+import { CALENDAR_CATEGORIES, COLOR_LABEL_CONFIGS, MEMBER_CONFIGS } from '../data/seedEvents';
+import {
+  CalendarCategory,
+  CalendarEvent,
+  ColorLabelKey,
+  EnergyLayer,
+  MemberId,
+} from '../types/calendar';
+import {
+  minutesToTime,
+  resolveEventCalendarId,
+  resolveEventColorLabel,
+  timeToMinutes,
+} from '../utils/calendarUtils';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -13,30 +24,11 @@ interface EventModalProps {
   onSave: (eventData: Omit<CalendarEvent, 'id'>, existingId?: string) => void;
 }
 
-const LAYER_ICONS: Record<EnergyLayer, { icon: string; label: string }[]> = {
-  focus: [
-    { icon: 'psychology', label: '집중' },
-    { icon: 'mail', label: '정리' },
-    { icon: 'event', label: '스프린트' },
-  ],
-  collab: [
-    { icon: 'groups', label: '미팅' },
-    { icon: 'campaign', label: '리뷰' },
-    { icon: 'local_cafe', label: '커피챗' },
-  ],
-  recovery: [
-    { icon: 'spa', label: '휴식' },
-    { icon: 'directions_walk', label: '산책' },
-    { icon: 'local_cafe', label: '티타임' },
-    { icon: 'local_florist', label: '여유' },
-  ],
-};
-
 function estimateSpoons(layer: EnergyLayer, start: string, end: string, isAllDay: boolean): number {
   if (isAllDay) return 0;
   const mins = Math.max(15, timeToMinutes(end) - timeToMinutes(start));
   const hrs = mins / 60;
-  const rate = layer === 'focus' ? -2.5 : layer === 'collab' ? -2 : 1.5;
+  const rate = layer === 'focus' ? 2.5 : layer === 'collab' ? 2 : -1.5;
   return Math.round(rate * hrs * 2) / 2;
 }
 
@@ -54,21 +46,31 @@ export const EventModal: React.FC<EventModalProps> = ({
   const [startTime, setStartTime] = useState('10:00');
   const [endTime, setEndTime] = useState('11:00');
   const [isAllDay, setIsAllDay] = useState(false);
+  const [calendarId, setCalendarId] = useState<Exclude<CalendarCategory, 'holiday'>>('personal');
   const [layer, setLayer] = useState<EnergyLayer>('focus');
-  const [spoons, setSpoons] = useState<number>(-2.5);
-  const [icon, setIcon] = useState('psychology');
+  const [colorLabel, setColorLabel] = useState<ColorLabelKey>('sage-emerald');
+  const [members, setMembers] = useState<MemberId[]>(['R']);
+  const [spoons, setSpoons] = useState<number>(2.5);
+  const [icon, setIcon] = useState('person');
   const [notes, setNotes] = useState('');
   const [spoonsManuallyEdited, setSpoonsManuallyEdited] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     if (initialEvent) {
+      const resolvedCal = resolveEventCalendarId(initialEvent);
       setTitle(initialEvent.title);
       setDate(initialEvent.date);
       setStartTime(initialEvent.startTime);
       setEndTime(initialEvent.endTime);
       setIsAllDay(Boolean(initialEvent.isAllDay));
+      setCalendarId(resolvedCal === 'holiday' ? 'family' : resolvedCal);
       setLayer(initialEvent.layer);
+      setColorLabel(resolveEventColorLabel(initialEvent));
+      const initialMembers = (initialEvent.members ?? ['R']).filter(
+        (m): m is MemberId => m !== 'ALL'
+      );
+      setMembers(initialMembers.length > 0 ? initialMembers : ['R']);
       setSpoons(initialEvent.spoons);
       setIcon(initialEvent.icon);
       setNotes(initialEvent.notes);
@@ -82,9 +84,12 @@ export const EventModal: React.FC<EventModalProps> = ({
       setStartTime(startStr);
       setEndTime(endStr);
       setIsAllDay(false);
+      setCalendarId('personal');
       setLayer('focus');
-      setSpoons(-2.5);
-      setIcon('psychology');
+      setColorLabel('sage-emerald');
+      setMembers(['R']);
+      setSpoons(2.5);
+      setIcon('person');
       setNotes('');
       setSpoonsManuallyEdited(false);
     }
@@ -92,12 +97,25 @@ export const EventModal: React.FC<EventModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleLayerChange = (nextLayer: EnergyLayer) => {
-    setLayer(nextLayer);
-    setIcon(LAYER_ICONS[nextLayer][0].icon);
+  const handleSelectCalendar = (nextCalId: Exclude<CalendarCategory, 'holiday'>) => {
+    const cfg = CALENDAR_CATEGORIES.find((c) => c.id === nextCalId);
+    if (!cfg) return;
+    setCalendarId(nextCalId);
+    setLayer(cfg.layer);
+    setIcon(cfg.icon);
+    setColorLabel(cfg.colorLabel);
     if (!spoonsManuallyEdited) {
-      setSpoons(estimateSpoons(nextLayer, startTime, endTime, isAllDay));
+      setSpoons(estimateSpoons(cfg.layer, startTime, endTime, isAllDay));
     }
+  };
+
+  const handleToggleMember = (memberId: MemberId) => {
+    setMembers((prev) => {
+      if (prev.includes(memberId)) {
+        return prev.length > 1 ? prev.filter((m) => m !== memberId) : prev;
+      }
+      return [...prev, memberId];
+    });
   };
 
   const handleTimeChange = (nextStart: string, nextEnd: string) => {
@@ -120,6 +138,9 @@ export const EventModal: React.FC<EventModalProps> = ({
         endTime: isAllDay ? '23:59' : endTime,
         isAllDay,
         layer,
+        calendarId,
+        colorLabel,
+        members,
         spoons: isAllDay ? 0 : Number(spoons),
         icon,
         notes: notes.trim(),
@@ -132,19 +153,24 @@ export const EventModal: React.FC<EventModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-black/60 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-black/60 flex items-center justify-center p-4 animate-backdrop-enter"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={initialEvent ? '일정 수정' : '새 일정 만들기'}
-        className="w-full max-w-md rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md max-h-[90vh] overflow-y-auto"
+        aria-label={initialEvent ? '일정 수정' : '새 일정'}
+        className="w-full max-w-lg rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md max-h-[90vh] overflow-y-auto animate-modal-enter"
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
-            {initialEvent ? '일정 수정하기' : '새 일정 만들기'}
-          </h2>
+          <div>
+            <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+              {initialEvent ? '일정 수정' : '새 일정'}
+            </h2>
+            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              공유 캘린더에 일정을 추가하거나 수정합니다.
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -160,7 +186,7 @@ export const EventModal: React.FC<EventModalProps> = ({
         <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="event-title" className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-              일정 이름
+              일정 제목
             </label>
             <input
               id="event-title"
@@ -169,40 +195,92 @@ export const EventModal: React.FC<EventModalProps> = ({
               autoFocus
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: 디자인 시안 스케치, 산책과 호흡"
+              placeholder="예: 프로덕트 싱크, 1:1 커피챗"
               className="w-full px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"
             />
           </div>
 
-          {/* Energy Layer Selector */}
+          {/* 6 Calendar Category Selector */}
           <div className="flex flex-col gap-1.5">
             <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-              에너지 레이어
+              캘린더
             </span>
-            <div className="grid grid-cols-3 gap-2">
-              {LAYER_CONFIGS.map((cfg) => {
-                const active = layer === cfg.id;
-                const activeCls =
-                  cfg.id === 'focus'
-                    ? 'bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft border-light-primary dark:border-dark-primary'
-                    : cfg.id === 'collab'
-                      ? 'bg-light-secondary-soft dark:bg-dark-secondary-soft text-light-on-secondary-soft dark:text-dark-on-secondary-soft border-light-secondary dark:border-dark-secondary'
-                      : 'bg-light-tertiary-soft dark:bg-dark-tertiary-soft text-light-on-tertiary-soft dark:text-dark-on-tertiary-soft border-light-tertiary dark:border-dark-tertiary';
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              {CALENDAR_CATEGORIES.map((cfg) => {
+                const active = calendarId === cfg.id;
                 return (
                   <button
                     key={cfg.id}
                     type="button"
-                    onClick={() => handleLayerChange(cfg.id)}
-                    className={`px-2 py-2 rounded border text-center font-label text-label-md flex flex-col items-center gap-1 transition-colors ${
+                    onClick={() => handleSelectCalendar(cfg.id)}
+                    className={`px-2.5 py-2 rounded border text-left font-label text-label-sm flex items-center gap-2 transition-colors ${
                       active
-                        ? activeCls
-                        : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                        ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high border-light-ink dark:border-dark-ink text-light-on-surface dark:text-dark-on-surface'
+                        : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                      {cfg.icon}
+                    <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${cfg.swatchClass}`} aria-hidden="true" />
+                    <span className="truncate">{cfg.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Members Multi-Select */}
+          <div className="flex flex-col gap-1.5">
+            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              멤버
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {MEMBER_CONFIGS.map((member) => {
+                const selected = members.includes(member.id);
+                return (
+                  <button
+                    key={member.id}
+                    type="button"
+                    onClick={() => handleToggleMember(member.id)}
+                    aria-pressed={selected}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-label text-label-sm transition-colors whitespace-nowrap ${
+                      selected
+                        ? 'bg-light-ink dark:bg-dark-ink text-light-on-ink dark:text-dark-on-ink border-light-ink dark:border-dark-ink'
+                        : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                    }`}
+                  >
+                    <span className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] ${member.badgeClass}`}>
+                      {member.avatarText ?? (
+                        <span className="material-symbols-outlined text-[11px]" aria-hidden="true">
+                          {member.icon}
+                        </span>
+                      )}
                     </span>
-                    <span className="whitespace-nowrap">{cfg.label}</span>
+                    <span>{member.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Color Label Picker (from .md palette) */}
+          <div className="flex flex-col gap-1.5">
+            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              색상 라벨
+            </span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {COLOR_LABEL_CONFIGS.map((item) => {
+                const selected = colorLabel === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setColorLabel(item.id)}
+                    className={`px-2 py-1.5 rounded-sm text-left flex items-center gap-1.5 transition-all ${item.chipClass} ${
+                      selected
+                        ? 'ring-2 ring-light-ink dark:ring-dark-ink'
+                        : 'opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <span className="font-label text-label-sm truncate">{item.name}</span>
                   </button>
                 );
               })}
@@ -240,8 +318,8 @@ export const EventModal: React.FC<EventModalProps> = ({
                 }}
                 className="w-4 h-4 rounded-sm border-light-outline text-light-primary focus:ring-light-primary"
               />
-              <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
-                종일 일정
+              <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">
+                종일
               </span>
             </label>
           </div>
@@ -278,7 +356,7 @@ export const EventModal: React.FC<EventModalProps> = ({
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="event-spoons" className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                  스푼 ({layer === 'recovery' ? '+' : '-'})
+                  스푼 ({layer === 'recovery' ? '-' : '+'})
                 </label>
                 <input
                   id="event-spoons"
@@ -297,17 +375,17 @@ export const EventModal: React.FC<EventModalProps> = ({
             </div>
           )}
 
-          {/* Notes */}
+          {/* Memo */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="event-notes" className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-              인지 에너지 메모
+              메모
             </label>
             <textarea
               id="event-notes"
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="일정 전후로 챙길 컨디션이나 회복 루틴을 적어두세요."
+              placeholder="장소, 체크리스트 또는 회복 메모를 입력하세요."
               className="w-full px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary resize-none"
             />
           </div>
@@ -316,15 +394,15 @@ export const EventModal: React.FC<EventModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors"
+              className="px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-all duration-200 active:scale-[0.97] whitespace-nowrap shrink-0"
             >
               취소
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors"
+              className="px-5 py-2 rounded-full bg-light-ink dark:bg-dark-ink text-light-on-ink dark:text-dark-on-ink font-label text-label-md hover:bg-light-ink-hover dark:hover:bg-dark-ink-hover transition-all duration-200 active:scale-[0.97] whitespace-nowrap shrink-0"
             >
-              {initialEvent ? '변경 저장' : '일정 추가'}
+              {initialEvent ? '저장' : '일정 추가'}
             </button>
           </div>
         </form>

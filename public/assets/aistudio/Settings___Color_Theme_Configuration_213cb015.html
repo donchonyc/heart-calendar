@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimeTree Web — Settings &amp; Color Theme Configuration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4c36cf11956accb7===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'holiday-red': '#7A2E32',
+        'on-holiday-red': '#F8E5E6',
+        'amber-label': '#6E5329',
+        'on-amber-label': '#F5EAD8',
+        'lavender-label': '#4C446E',
+        'on-lavender-label': '#EAE6F7',
+        'plum-label': '#663B57',
+        'on-plum-label': '#F5E4EE',
+        'teal-label': '#235C5E',
+        'on-teal-label': '#E1F2F2',
+        'olive-label': '#4A592F',
+        'on-olive-label': '#ECF2E1',
+        'coral-label': '#784436',
+        'on-coral-label': '#F7E7E2',
+        'light-primary': '#006C47',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2A6F58',
+        'light-on-primary-container': '#E6F4EE',
+        'light-secondary': '#00668A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#2B5B78',
+        'light-on-secondary-container': '#E2F0F8',
+        'light-tertiary': '#A6383B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FC7978',
+        'light-on-tertiary-container': '#711019',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F9',
+        'light-on-background': '#1A1C1C',
+        'light-surface': '#F9F9F9',
+        'light-surface-dim': '#DADAD9',
+        'light-surface-bright': '#F9F9F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F3',
+        'light-surface-container': '#EEEEED',
+        'light-surface-container-high': '#E8E8E7',
+        'light-surface-container-highest': '#E2E2E2',
+        'light-on-surface': '#1A1C1C',
+        'light-surface-variant': '#D7E6DA',
+        'light-on-surface-variant': '#3C4A41',
+        'light-outline': '#6C7A71',
+        'light-outline-variant': '#BBCABF',
+        'light-inverse-surface': '#2F3131',
+        'light-inverse-on-surface': '#F1F1F0',
+        'light-inverse-primary': '#6DB89C',
+        'dark-primary': '#6DB89C',
+        'dark-on-primary': '#0F2B21',
+        'dark-primary-container': '#2A6F58',
+        'dark-on-primary-container': '#E6F4EE',
+        'dark-secondary': '#8AB8D4',
+        'dark-on-secondary': '#0E2533',
+        'dark-secondary-container': '#2B5B78',
+        'dark-on-secondary-container': '#E2F0F8',
+        'dark-tertiary': '#D48B88',
+        'dark-on-tertiary': '#3A1517',
+        'dark-tertiary-container': '#7A2E32',
+        'dark-on-tertiary-container': '#F8E5E6',
+        'dark-error': '#D48B88',
+        'dark-on-error': '#3A1517',
+        'dark-error-container': '#7A2E32',
+        'dark-on-error-container': '#F8E5E6',
+        'dark-background': '#121414',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#121414',
+        'dark-surface-dim': '#121414',
+        'dark-surface-bright': '#383939',
+        'dark-surface-container-lowest': '#0D0F0F',
+        'dark-surface-container-low': '#1A1C1C',
+        'dark-surface-container': '#1E2020',
+        'dark-surface-container-high': '#282A2A',
+        'dark-surface-container-highest': '#333535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-surface-variant': '#3C4A41',
+        'dark-on-surface-variant': '#BBCABF',
+        'dark-outline': '#86948A',
+        'dark-outline-variant': '#3C4A41',
+        'dark-inverse-surface': '#E2E2E2',
+        'dark-inverse-on-surface': '#2F3131',
+        'dark-inverse-primary': '#2A6F58',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-light-surface dark:bg-dark-surface">
+
+    <!-- Left Navigation Rail -->
+    <aside class="w-full lg:w-64 lg:min-h-screen shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-xl">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center text-light-on-primary-container dark:text-dark-on-primary-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        </div>
+        <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">TimeTree</span>
+      </div>
+
+      <nav aria-label="Settings navigation" class="flex flex-col gap-gutter-xs">
+        <a href="#events" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+          <span data-design-text-token="label-lg">Events</span>
+        </a>
+        <a href="#list" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_list</span>
+          <span data-design-text-token="label-lg">Calendar List</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary font-body text-label-lg">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Settings & Theme Configuration -->
+    <main class="flex-1 p-gutter-xl lg:p-section overflow-y-auto">
+      <div class="max-w-4xl mx-auto flex flex-col gap-gutter-xl">
+
+        <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Settings &amp; Theme</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Configure your shared calendar members, soft color schemes, and display preferences.</p>
+          </div>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-body text-label-sm" data-design-text-token="label-sm">Personal &amp; Shared</span>
+        </header>
+
+        <!-- Color Theme & Soft Palette Configuration -->
+        <section aria-labelledby="theme-section-title" class="p-gutter-xl rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 id="theme-section-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Color Theme &amp; Label Palette</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Low-saturation, glare-free accents for comfortable daily planning.</p>
+            </div>
+
+            <!-- Dark / Light Mode Switch -->
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Dark Mode</span>
+              <button id="settings-theme-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle dark mode" class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-light-primary-container dark:bg-dark-primary-container p-gutter-xs transition-colors duration-state-change ease-state-change">
+                <span id="settings-theme-knob" class="inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary-container dark:bg-dark-on-primary-container transition-transform duration-state-change ease-state-change"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 8 Soft Color Scheme Swatches -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+            <button type="button" data-scheme="Sage Emerald" class="scheme-btn p-gutter-md rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container ring-2 ring-light-primary dark:ring-dark-primary text-left">
+              <p class="font-body text-label-sm" data-design-text-token="label-sm">Sage Emerald</p>
+              <p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Primary</p>
+            </button>
+            <button type="button" data-scheme="Slate Blue" class="scheme-btn p-gutter-md rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container text-left">
+              <p class="font-body text-label-sm" data-design-text-token="label-sm">Slate Blue</p>
+              <p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Secondary</p>
+            </button>
+            <button type="button" data-scheme="Muted Wine" class="scheme-btn p-gutter-md rounded-md bg-holiday-red text-on-holiday-red text-left">
+              <p class="font-body text-label-sm" data-design-text-token="label-sm">Muted Wine</p>
+              <p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Tertiary</p>
+            </button>
+            <button type="button" data-scheme="Warm Bronze" class="scheme-btn p-gutter-md rounded-md bg-amber-label text-on-amber-label text-left">
+              <p class="font-body text-label-sm" data-design-text-token="label-sm">Warm Bronze</p>
+              <p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Team</p>
+            </button>
+            <button type="button" data-scheme="Deep Teal" class="scheme-btn p-gutter-md rounded-md bg-teal-label text-on-teal-label text-left">
+              <p class="font-body text-label-sm" data-design-text-token="label-sm">Deep Teal</p>
+              <p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Wellness</p>
+            </button>
+            <button type="button" data-scheme="Soft Lavender" class="scheme-btn p-gutter-md rounded-md bg-lavender-label text-on-lavender-label text-left">
+              <p class="font-body text-label-sm" data-design-text-token="label-sm">Soft Lavender</p>
+              <p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Travel</p>
+            </button>
+            <button type="button" data-scheme="Dusty Plum" class="scheme-btn p-gutter-md rounded-md bg-plum-label text-on-plum-label text-left">
+              <p class="font-body text-label-sm" data-design-text-token="label-sm">Dusty Plum</p>
+              <p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Social</p>
+            </button>
+            <button type="button" data-scheme="Moss Olive" class="scheme-btn p-gutter-md rounded-md bg-olive-label text-on-olive-label text-left">
+              <p class="font-body text-label-sm" data-design-text-token="label-sm">Moss Olive</p>
+              <p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Outdoors</p>
+            </button>
+          </div>
+          <p id="selected-scheme-note" class="font-body text-body-sm text-light-primary dark:text-dark-primary" data-design-text-token="body-sm">Active calendar header color: Sage Emerald</p>
+        </section>
+
+        <!-- Member List & Virtual Members (TimeTree Reference) -->
+        <section aria-labelledby="members-section-title" class="p-gutter-xl rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 id="members-section-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Members &amp; Virtual Members</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Add account-free members such as children, pets, or vehicles as event attendees.</p>
+            </div>
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface font-body text-label-lg">
+              <span data-design-text-token="label-lg">Invite members</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center gap-gutter-sm text-center">
+              <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-lavender-label text-on-lavender-label">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">child_care</span>
+              </span>
+              <span class="font-body text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Child</span>
+            </div>
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center gap-gutter-sm text-center">
+              <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-teal-label text-on-teal-label">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">pets</span>
+              </span>
+              <span class="font-body text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Pet</span>
+            </div>
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center gap-gutter-sm text-center">
+              <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-label text-on-amber-label">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">directions_car</span>
+              </span>
+              <span class="font-body text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Car</span>
+            </div>
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center gap-gutter-sm text-center">
+              <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_horiz</span>
+              </span>
+              <span class="font-body text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Other</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Home Calendar Preferences -->
+        <section aria-labelledby="prefs-section-title" class="p-gutter-xl rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 id="prefs-section-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Home Calendar Settings</h2>
+
+          <div class="flex items-center justify-between py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Default Calendar View</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Month</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Week Starts On</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Sunday</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-sm">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Default Event Reminder</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">10 min before</span>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const themeBtn = document.getElementById('settings-theme-toggle');
+      const themeKnob = document.getElementById('settings-theme-knob');
+      themeBtn.addEventListener('click', function () {
+        const isDark = document.documentElement.classList.toggle('dark');
+        themeBtn.setAttribute('aria-checked', String(isDark));
+        themeKnob.classList.toggle('translate-x-5', isDark);
+      });
+
+      document.querySelectorAll('.scheme-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.scheme-btn').forEach(function (other) {
+            other.classList.remove('ring-2', 'ring-light-primary', 'dark:ring-dark-primary');
+          });
+          btn.classList.add('ring-2', 'ring-light-primary', 'dark:ring-dark-primary');
+          document.getElementById('selected-scheme-note').textContent = 'Active calendar header color: ' + btn.getAttribute('data-scheme');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

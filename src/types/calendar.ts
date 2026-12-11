@@ -1,5 +1,27 @@
 export type EnergyLayer = 'focus' | 'collab' | 'recovery';
 
+export type CalendarCategory =
+  | 'personal'
+  | 'family'
+  | 'team'
+  | 'fitness'
+  | 'travel'
+  | 'social'
+  | 'holiday';
+
+export type MemberId = 'R' | 'M' | 'K' | 'P' | 'C';
+
+export type ColorLabelKey =
+  | 'sage-emerald'
+  | 'slate-blue'
+  | 'amber-label'
+  | 'teal-label'
+  | 'lavender-label'
+  | 'plum-label'
+  | 'olive-label'
+  | 'coral-label'
+  | 'holiday-red';
+
 export type ViewMode = 'day' | 'week' | 'month';
 
 export interface CalendarEvent {
@@ -12,7 +34,15 @@ export interface CalendarEvent {
   /** End time in HH:MM (24h), omitted when isAllDay is true */
   endTime: string;
   layer: EnergyLayer;
-  /** Negative for energy drain (e.g. -3), positive for recovery (e.g. +1.5) */
+  /** Semantic calendar grouping (Personal, Family & Home, Product Team, etc.) */
+  calendarId?: CalendarCategory;
+  /** Optional TimeTree .md named color label for markup pills & cards */
+  colorLabel?: ColorLabelKey;
+  /** Assigned shared or virtual members ('ALL' applies to everyone) */
+  members?: (MemberId | 'ALL')[];
+  /** True for public holiday entries controlled by Public holidays toggle */
+  isHoliday?: boolean;
+  /** Positive for stress/energy load (e.g. +3), negative for stress relief (e.g. -1.5) */
   spoons: number;
   icon: string;
   notes: string;
@@ -25,6 +55,35 @@ export interface LayerConfig {
   rateLabel: string;
   defaultRatePerHour: number;
   icon: string;
+}
+
+export interface CalendarCategoryConfig {
+  id: Exclude<CalendarCategory, 'holiday'>;
+  label: string;
+  layer: EnergyLayer;
+  colorLabel: ColorLabelKey;
+  swatchClass: string;
+  checkClass: string;
+  icon: string;
+}
+
+export interface MemberConfig {
+  id: MemberId;
+  name: string;
+  shortLabel: string;
+  avatarText?: string;
+  icon?: string;
+  isVirtual?: boolean;
+  badgeClass: string;
+}
+
+export interface ColorLabelConfig {
+  id: ColorLabelKey;
+  name: string;
+  category: string;
+  chipClass: string;
+  badgeClass: string;
+  dotClass: string;
 }
 
 export interface DaySpoonSummary {
@@ -64,4 +123,3 @@ export interface TaskList {
   title: string;
   color: 'primary' | 'secondary' | 'tertiary';
 }
-

@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppSection, CalendarEvent, TaskItem, TaskList } from '../types/calendar';
-import { formatMonthDayKo, formatSignedSpoons } from '../utils/calendarUtils';
+import {
+  formatMonthDay,
+  formatSignedSpoons,
+  formatTime12h,
+  getCalendarLabel,
+  getEventColorClasses,
+} from '../utils/calendarUtils';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -60,15 +66,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     return [...events]
       .filter((ev) => {
         if (!q) return true;
-        const dateLabel = formatMonthDayKo(ev.date).toLowerCase();
-        const layerLabel =
-          ev.layer === 'focus' ? '깊은 몰입' : ev.layer === 'collab' ? '함께 협업' : '회복과 쉼';
+        const dateLabel = formatMonthDay(ev.date).toLowerCase();
+        const calLabel = getCalendarLabel(ev).toLowerCase();
+        const colorName = getEventColorClasses(ev).labelName.toLowerCase();
         return (
           ev.title.toLowerCase().includes(q) ||
           ev.notes.toLowerCase().includes(q) ||
           ev.date.includes(q) ||
           dateLabel.includes(q) ||
-          layerLabel.includes(q)
+          calLabel.includes(q) ||
+          colorName.includes(q)
         );
       })
       .sort((a, b) => {
@@ -85,9 +92,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       .filter((task) => {
         if (!q) return true;
         const listTitle = listMap.get(task.listId)?.title.toLowerCase() ?? '';
-        const dueLabel = task.dueDate ? formatMonthDayKo(task.dueDate).toLowerCase() : '';
+        const dueLabel = task.dueDate ? formatMonthDay(task.dueDate).toLowerCase() : '';
         const layerLabel =
-          task.layer === 'focus' ? '깊은 몰입' : task.layer === 'collab' ? '함께 협업' : '회복과 쉼';
+          task.layer === 'focus' ? '개인 집중' : task.layer === 'collab' ? '팀 협업' : '회복 웰니스';
         const subMatch = task.subtasks.some((st) => st.title.toLowerCase().includes(q));
         return (
           task.title.toLowerCase().includes(q) ||
@@ -111,14 +118,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-black/60 flex items-start justify-center p-4 pt-12 md:pt-20"
+      className="fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-black/60 flex items-start justify-center p-4 pt-12 md:pt-20 animate-backdrop-enter"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="내 일정, 목록 및 할 일 검색"
-        className="w-full max-w-xl rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl overflow-hidden flex flex-col max-h-[78vh]"
+        aria-label="캘린더, 일정 및 할 일 검색"
+        className="w-full max-w-xl rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl overflow-hidden flex flex-col max-h-[78vh] animate-modal-enter"
       >
         {/* Search Input Header */}
         <div className="px-4 py-3 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center gap-3 bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
@@ -133,7 +140,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="목록 이름, 할 일, 일정 제목, 날짜(예: 12월 9일)로 검색..."
+            placeholder="목록, 할 일, 일정 또는 날짜로 검색 (예: 12월 9일)..."
             className="flex-1 bg-transparent text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 font-body text-body-md focus:outline-none"
           />
           {query && (
@@ -186,7 +193,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             })}
           </div>
           <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap shrink-0">
-            {totalResults}개 항목
+            {totalResults}건
           </span>
         </div>
 
@@ -202,10 +209,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </span>
               <div className="flex flex-col gap-1">
                 <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                  일치하는 목록이나 항목이 없어요
+                  일치하는 항목이 없습니다
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  다른 검색어를 입력하거나 새로운 항목으로 바로 추가해보세요.
+                  다른 검색어를 입력하거나 아래에서 새 항목을 바로 추가해 보세요.
                 </p>
               </div>
               {query.trim() && (
@@ -216,13 +223,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       ? onCreateTaskFromQuery(query.trim())
                       : onCreateFromQuery(query.trim())
                   }
-                  className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors"
+                  className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-ink dark:bg-dark-ink text-light-on-ink dark:text-dark-on-ink font-label text-label-md hover:bg-light-ink-hover dark:hover:bg-dark-ink-hover transition-colors whitespace-nowrap"
                 >
                   <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                     add
                   </span>
                   <span>
-                    &lsquo;{query.trim()}&rsquo; {createAsTask ? '할 일 만들기' : '일정 만들기'}
+                    {createAsTask ? `새 할 일 "${query.trim()}"` : `새 일정 "${query.trim()}"`}
                   </span>
                 </button>
               )}
@@ -282,7 +289,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {task.dueDate && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span>{formatMonthDayKo(task.dueDate)}</span>
+                            <span>{formatMonthDay(task.dueDate)}</span>
                           </>
                         )}
                         {subTotal > 0 && (
@@ -304,14 +311,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
               {/* Calendar Event Results */}
               {filteredEvents.map((ev) => {
-                const iconBg =
-                  ev.layer === 'focus'
-                    ? 'bg-light-primary-soft dark:bg-dark-primary-soft text-light-primary dark:text-dark-primary'
-                    : ev.layer === 'collab'
-                      ? 'bg-light-secondary-soft dark:bg-dark-secondary-soft text-light-secondary dark:text-dark-secondary'
-                      : 'bg-light-tertiary-soft dark:bg-dark-tertiary-soft text-light-tertiary dark:text-dark-tertiary';
-                const layerLabel =
-                  ev.layer === 'focus' ? '깊은 몰입' : ev.layer === 'collab' ? '함께 협업' : '회복과 쉼';
+                const colorClasses = getEventColorClasses(ev);
+                const calLabel = getCalendarLabel(ev);
 
                 return (
                   <button
@@ -323,7 +324,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     }}
                     className="w-full px-4 py-3 text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors flex items-start gap-3"
                   >
-                    <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${iconBg}`}>
+                    <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${colorClasses.badge}`}>
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                         {ev.icon}
                       </span>
@@ -340,11 +341,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <div className="flex items-center gap-1.5 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
                         <span className="font-body">일정</span>
                         <span aria-hidden="true">·</span>
-                        <span>{formatMonthDayKo(ev.date)}</span>
+                        <span>{formatMonthDay(ev.date)}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{ev.isAllDay ? '종일' : `${ev.startTime} – ${ev.endTime}`}</span>
+                        <span>{ev.isAllDay ? '종일' : `${formatTime12h(ev.startTime)} – ${formatTime12h(ev.endTime)}`}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-body">{layerLabel}</span>
+                        <span className="font-body">{calLabel}</span>
                       </div>
                       {ev.notes && (
                         <p className="font-body text-body-sm text-light-on-surface-variant/85 dark:text-dark-on-surface-variant/85 truncate mt-0.5">
